@@ -69,7 +69,22 @@ final class SceneController: ObservableObject {
         }.store(in: &observers)
     }
 
+    /// The task caches its result for every viewport until the next model load.
+    private(set) var explosionTask: Task<ExplosionPlan, Error>?
+
+    deinit { explosionTask?.cancel() }
+
     private func load(_ modelData: ModelData) {
+        explosionTask?.cancel()
+        let solids = modelData.parts.compactMap(\.capSolid)
+        if solids.count > 1 {
+            explosionTask = Task.detached(priority: .utility) {
+                try Task.checkCancellation()
+                return try ExplosionPlan.cached(solids: solids)
+            }
+        } else {
+            explosionTask = nil
+        }
         self.modelData = modelData
         parts = modelData.parts
         thumbnails.setParts(modelData.parts)

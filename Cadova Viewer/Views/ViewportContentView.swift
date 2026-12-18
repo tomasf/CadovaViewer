@@ -54,6 +54,15 @@ struct ViewportContentView: View {
                     .padding(.bottom, 132)
             }
             #if DEBUG
+            .overlay(alignment: .leading) {
+                if ProcessInfo.processInfo.environment["EXPLOSION_DEBUG"] == "1",
+                   case .ready(let plan) = viewportController.explosionState {
+                    Text(plan.diagnostics(at: viewportController.explosionTravel))
+                        .font(.caption.monospaced())
+                        .padding(8).background(.regularMaterial)
+                        .frame(maxWidth: 440).allowsHitTesting(false)
+                }
+            }
             .overlay(alignment: .bottomLeading) {
                 if showFrameRate {
                     FrameRateCounter(stream: viewportController.frameRateSamples)

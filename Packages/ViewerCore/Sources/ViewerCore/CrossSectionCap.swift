@@ -9,8 +9,8 @@ import Manifold3D
 /// correctly (a tube caps as an annulus, not a filled disc). 3MF meshes are watertight by
 /// definition, which is what Manifold requires; a mesh it can't ingest simply yields no cap.
 public final class PartSolid: @unchecked Sendable {
-    private let vertices: [SIMD3<Float>]
-    private let indices: [UInt32]
+    let vertices: [SIMD3<Float>]
+    let indices: [UInt32]
 
     /// Serialises lazy construction and slicing — Manifold's C++ objects aren't guaranteed
     /// thread-safe, and nothing stops callers slicing a shared solid from more than one thread.

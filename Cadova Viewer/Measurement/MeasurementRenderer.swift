@@ -12,7 +12,7 @@ import ViewerCore
 /// viewport has its own renderer, so the same measurements appear in all of them.
 final class MeasurementRenderer {
     private let controller: MeasurementController
-    private let parentNode: SCNNode
+    let parentNode: SCNNode
     private let viewportID: UUID
 
     /// Called when the geometry changes and a redraw is needed. Set by the viewport.

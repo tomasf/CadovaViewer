@@ -267,14 +267,22 @@ extension ViewportController {
             for part in sceneController.parts where !hidden.contains(part.id) {
                 guard let solid = part.capSolid else { continue }
                 let key = CrossSectionCapKey(section: section.id, part: part.id)
-                if crossSectionCapPlanesByKey[key] != plane {
-                    let triangles = solid.capTriangles(planeNormal: section.normal, offset: plane.w)
+                let motion = explosionTransforms[part.id] ?? matrix_identity_float4x4
+                // Pull the world plane back through the rigid part motion.
+                let n = simd_quatf(motion).inverse.act(SIMD3<Float>(section.normal))
+                let normal = SIMD3<Double>(n)
+                let shift = motion.columns.3
+                let offset = plane.w - simd_dot(section.normal, SIMD3<Double>(SIMD3(shift.x, shift.y, shift.z)))
+                let localPlane = SIMD4(normal, offset)
+                if crossSectionCapPlanesByKey[key] != localPlane {
+                    let triangles = solid.capTriangles(planeNormal: normal, offset: localPlane.w)
                     setCrossSectionCapGeometry(Self.capGeometry(triangles), for: key,
                                                color: part.dominantColor ?? SIMD4(0.7, 0.7, 0.7, 1), stripeColor: stripeColor)
-                    crossSectionCapPlanesByKey[key] = plane
+                    crossSectionCapPlanesByKey[key] = localPlane
                 }
                 guard let node = crossSectionCapNodesByKey[key], node.geometry != nil,
                       let material = crossSectionCapMaterialsByKey[key] else { continue }
+                node.simdTransform = motion
                 present.insert(key)
                 // Each cap material clips by the *other* planes (skip = its own index).
                 packed.apply(to: material, skip: index)
@@ -513,6 +521,7 @@ extension ViewportController {
 
         for part in sceneController.parts {
             let container = SCNNode()
+            container.simdTransform = (explosionTransforms[part.id] ?? matrix_identity_float4x4) * modelInstance.root.simdTransform * part.nodes.container.simdTransform
 
             let fill = part.nodes.model.clone()
             for child in fill.childNodes {

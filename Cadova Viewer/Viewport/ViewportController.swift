@@ -235,6 +235,11 @@ class ViewportController: NSObject, ObservableObject {
     /// folded into `renderedCrossSections` so only the rendering paths see it, not picking/measurement.
     var crossSectionPreviewID: UUID?
 
+    @Published var explosionTravel: Float = 0
+    @Published var explosionState: ExplosionState = .idle
+    @Published var explosionPlayback: Task<Void, Never>?
+    var explosionTransforms: [ModelData.Part.ID: simd_float4x4] = [:]
+
     @Published var canResetCameraRoll: Bool = false
     @Published var canShowPresets: [ViewPreset: Bool] = [:]
 

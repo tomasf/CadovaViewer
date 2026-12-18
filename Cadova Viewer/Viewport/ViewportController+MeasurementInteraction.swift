@@ -44,6 +44,7 @@ extension ViewportController {
     /// (projected from the cursor ray, so it needn't lie on the model); otherwise it's the model
     /// surface hit (nil if the cursor misses the model).
     private func measurementPoint(atViewPoint point: CGPoint) -> SCNVector3? {
+        guard explosionTravel == 0 else { return nil }
         let modifiers = NSEvent.modifierFlags
         // Command means corners and nothing else: it always yields the nearest visible corner, and
         // yields nothing at all rather than a point mid-face, so a measurement taken this way is
