@@ -8,6 +8,7 @@ extension ViewportController {
     /// vertices. Called when the model loads and when a viewport is created by a split after the
     /// model is already loaded.
     func applyLoadedModel() {
+        resetExplosion()
         modelInstance.root.removeFromParentNode()
         modelInstance = ViewportModelInstance(modelData: sceneController.modelData)
         scene.rootNode.addChildNode(modelInstance.root)

@@ -51,6 +51,11 @@ struct DocumentSidebar: View {
     private var sidebarList: some View {
         ScrollViewReader { proxy in
             List(selection: $selection) {
+                if allParts.lazy.compactMap(\.capSolid).prefix(2).count == 2 {
+                    Section("Exploded View") {
+                        ExplosionControls(viewport: viewport)
+                    }
+                }
                 Section("Parts") {
                     ForEach(allParts) { part in
                         PartRow(

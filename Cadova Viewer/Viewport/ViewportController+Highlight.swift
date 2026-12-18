@@ -147,6 +147,7 @@ extension ViewportController {
     /// Returns the root (to add/remove) and the fill node (which the outline traces).
     private func makeHighlightGhost(for part: ModelData.Part, clipToCutAway: Bool) -> (root: SCNNode, fill: SCNNode) {
         let root = SCNNode()
+        root.simdTransform = (explosionTransforms[part.id] ?? matrix_identity_float4x4) * modelInstance.root.simdTransform * part.nodes.container.simdTransform
         root.name = "Highlight ghost \(part.id)"
         root.renderingOrder = 100
 
